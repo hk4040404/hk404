@@ -1,0 +1,38 @@
+{
+  "summary": "Frontend mobile-web testing of ToolKit Pro Expo app at 390x844. Home, search, tabs, tool cards (20), counter, stopwatch, history (save/persist/star/delete), calibrate, settings, donate flow all WORK. Four sensor tools CRASH with red error screen on web because they call expo-sensors `Accelerometer/Magnetometer.addListener` without an `isAvailableAsync()` guard or try/catch (this._nativeModule.addListener is not a function).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "app/tools/level.tsx", "issue": "Red screen crash: `Accelerometer.setUpdateInterval(50); Accelerometer.addListener(...)` runs on web where expo-sensors native module is missing -> `this._nativeModule.addListener is not a function`. No fallback UI shown.", "testID": "tool-level", "priority": "CRITICAL"},
+      {"component": "app/tools/plumb.tsx", "issue": "Same Accelerometer.addListener crash on web — red error screen, screen never renders.", "testID": "tool-plumb", "priority": "CRITICAL"},
+      {"component": "app/tools/vibration.tsx", "issue": "Same Accelerometer crash pattern — screen testID never mounts.", "testID": "tool-vibration", "priority": "CRITICAL"},
+      {"component": "app/tools/metal-detector.tsx", "issue": "Magnetometer.addListener crash pattern — screen testID never mounts (visible=False after 2.5s wait).", "testID": "tool-metal-detector", "priority": "CRITICAL"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Home (tabs/index.tsx)", "issues": ["Heading shows 'Every tool, one tap.' with 'ToolKit Pro' only as small caption above — review request expected 'ToolKit Pro' as the main heading. Cosmetic, may be intentional brand styling."]}
+    ],
+    "react_native_issues": [
+      {"component": "Sensor tools (level/plumb/vibration/metal-detector)", "issue": "All sensor tools should guard expo-sensors with `await Sensor.isAvailableAsync()` before calling addListener, or wrap in try/catch, to avoid web red-screen. Currently they hard-crash before showing any base UI."}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Add web availability guard in app/tools/level.tsx, plumb.tsx, vibration.tsx, metal-detector.tsx: check `await Accelerometer.isAvailableAsync()` (and Magnetometer for metal-detector) inside useEffect before calling addListener, OR wrap addListener call in try/catch — keep base UI rendered if sensor is unavailable (matches the 'if no data still shows base UI' requirement).",
+    "Optional: render an inline 'Sensor unavailable on this device' state for the 4 crashing tools so users see the design instead of a blank/error.",
+    "Verify other sensor tools (altimeter/pedometer/sound-meter) which currently load have proper graceful no-data UI on web — they passed render check, no red screen observed.",
+    "Consider promoting 'ToolKit Pro' to the H1 heading on home if the review request style is desired (currently it's a small caption above 'Every tool, one tap.')."
+  ],
+  "critical_code_review_comments": [
+    "Sensor tools call native expo-sensors APIs without availability check. Always guard with `Sensor.isAvailableAsync()` in cross-platform code (web target enabled).",
+    "history.ts persistence verified via AsyncStorage→IndexedDB round-trip; works after full page reload.",
+    "Calibrate screen state correctly persists via storage util (verified: Calibrate -> 'Calibrated' pill green; Reset -> 'Not calibrated' grey)."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (not requested)", "frontend": "~80% (16/20 tools render, 4 sensor tools red-screen; all non-tool flows pass)"},
+  "seed_data_creation": "Saved 1 Counter entry (value=2) and 1 Stopwatch entry through actual UI flow; both persisted across reload.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run mobile viewport 390x844. Sensor tools need re-test after E1 adds the isAvailableAsync guards: level, plumb, vibration, metal-detector. Bottom tab bar uses tabBarTestID which does NOT propagate to data-testid on web; use page.get_by_text('Tools'|'History'|'Calibrate'|'Settings').first.click(force=True) — and only from inside a tabs route, not from a tool screen (tool screens hide the tab bar and need router.back / chevron-back). Camera-permission tools (flashlight, mirror, magnifier, qr, distance, heart-rate) show the permission gate on web (Allow Camera / Use Screen Light); flash-mode-* testIDs only mount after permission granted.",
+  "rca_of_issue": "RCA — Sensor tools red-screen: expo-sensors' web implementation does not expose `addListener` / EventEmitter on the underlying nativeModule. Code at app/tools/level.tsx:24 (and equivalent lines in plumb/vibration/metal-detector) executes `Accelerometer.addListener(cb)` directly inside useEffect, which throws `this._nativeModule.addListener is not a function`. Repro: open https://<host>/tools/level in a browser. Mitigation: replace useEffect body with `(async () => { if (await Accelerometer.isAvailableAsync()) { Accelerometer.setUpdateInterval(60); sub = Accelerometer.addListener(setXYZ); } })()` and clean up in return. Same fix applies to Magnetometer in metal-detector.tsx."
+}
