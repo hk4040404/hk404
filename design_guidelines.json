@@ -1,0 +1,189 @@
+{
+  "project_name": "ToolKit Pro",
+  "platform": "React Native (Expo Router SDK 54)",
+  "theme_strategy": "Graphite Glass (Adaptive Light/Dark)",
+  "design_archetype": "Archetype 4: Swiss & High-Contrast (Functional, Instrument-Grade, iOS Native Precision)",
+  "instructions_to_main_agent": [
+    "Use React Native/Expo StyleSheet or NativeWind. Stick rigorously to the tokens provided.",
+    "ALL interactive elements MUST have a `testID` property for robust automated testing.",
+    "Tool screens are NOT generic cards; they are full-viewport immersive instrument interfaces, similar to Apple's native Compass or Measure apps.",
+    "Use `react-native-reanimated` worklets for real-time sensor loops to prevent JS thread blocking.",
+    "Rely on SF Symbols (@expo/vector-icons) for iconography.",
+    "Respect safe area insets via `react-native-safe-area-context`.",
+    "Implement shared-element transitions between Home grid and individual Tool screens."
+  ],
+  "tokens": {
+    "colors": {
+      "dark": {
+        "background": "#000000",
+        "surface": "#15151A",
+        "surface_elevated": "#1C1C1E",
+        "border": "#2A2A30",
+        "text_primary": "#FFFFFF",
+        "text_secondary": "#8E8E93",
+        "text_tertiary": "#48484A",
+        "accent_system_blue": "#007AFF",
+        "accent_system_yellow": "#FFCC00",
+        "accent_system_green": "#30D158",
+        "accent_system_red": "#FF453A",
+        "overlay_vignette": "rgba(10, 10, 12, 0.85)"
+      },
+      "light": {
+        "background": "#F2F2F7",
+        "surface": "#FFFFFF",
+        "surface_elevated": "#FFFFFF",
+        "border": "#E5E5EA",
+        "text_primary": "#000000",
+        "text_secondary": "#8E8E93",
+        "text_tertiary": "#C7C7CC",
+        "accent_system_blue": "#007AFF",
+        "accent_system_yellow": "#FFCC00",
+        "accent_system_green": "#34C759",
+        "accent_system_red": "#FF3B30",
+        "overlay_vignette": "rgba(255, 255, 255, 0.5)"
+      }
+    },
+    "typography": {
+      "families": {
+        "system": "System",
+        "display": "System"
+      },
+      "styles": {
+        "h1_instrument": {
+          "fontSize": 64,
+          "fontWeight": "300",
+          "letterSpacing": -1.5,
+          "fontVariant": ["tabular-nums"]
+        },
+        "h2_category": {
+          "fontSize": 22,
+          "fontWeight": "700",
+          "letterSpacing": 0.35
+        },
+        "h3_card_title": {
+          "fontSize": 17,
+          "fontWeight": "600",
+          "letterSpacing": -0.4
+        },
+        "body": {
+          "fontSize": 17,
+          "fontWeight": "400",
+          "letterSpacing": -0.4
+        },
+        "caption": {
+          "fontSize": 13,
+          "fontWeight": "500",
+          "letterSpacing": -0.08
+        },
+        "mono_readout": {
+          "fontSize": 24,
+          "fontWeight": "500",
+          "fontVariant": ["tabular-nums"]
+        }
+      }
+    },
+    "spacing": {
+      "grid_gap": 16,
+      "padding_screen": 20,
+      "padding_card": 16,
+      "touch_target_min": 44
+    },
+    "radii": {
+      "card": 24,
+      "button": 14,
+      "pill": 9999
+    }
+  },
+  "motion": {
+    "springs": {
+      "needle": {
+        "damping": 14,
+        "stiffness": 120,
+        "mass": 1
+      },
+      "card_press": {
+        "damping": 20,
+        "stiffness": 300,
+        "mass": 1
+      }
+    },
+    "haptics": {
+      "impact_light": "Used for crossing zero/center points (Level), every 10 ticks (Compass), or incrementing (Counter).",
+      "impact_medium": "Used for locking values or completing calibration.",
+      "notification_success": "Used when calibration finishes perfectly."
+    }
+  },
+  "components": {
+    "HomeCard": {
+      "size": "120x120 pt (flex 1 in 2-col grid)",
+      "layout": "VStack, icon/preview top-left, title bottom-left",
+      "preview": "Live animated micro-component (e.g., rotating mini needle for compass)"
+    },
+    "InstrumentScreen": {
+      "layout": "ZStack -> Safe Area VStack -> Large Readout (64pt) -> Full-screen Dial/Graphic -> Action Bar (Bottom)",
+      "background": "Pure black (#000000) or F2F2F7, never cards."
+    },
+    "ActionBar": {
+      "layout": "HStack, floating at bottom above tab bar, containing 'Calibrate', 'History', 'Share' buttons."
+    }
+  },
+  "screens": {
+    "Home": {
+      "structure": "SectionList mapping to 4 categories (Measure, Sense, Time & Count, Utility)",
+      "categories": [
+        "Measure: Level, AR Distance, Protractor, Plumb Bob, Ruler, Pedometer",
+        "Sense: Compass, GPS Speedometer, Altimeter, Metal Detector, Sound Meter, Seismometer",
+        "Time & Count: Stopwatch, Counter, Heart-rate",
+        "Utility: Unit Converter, Flashlight, Magnifier, Mirror, QR Scanner"
+      ]
+    },
+    "Compass": {
+      "layout": "Full-screen radial dial, true/magnetic north toggle. Calibration figure-8 modal."
+    },
+    "Level": {
+      "layout": "1D bubble in portrait/landscape edges. 2D crosshair when flat on table. Color transitions: Red (far) -> Amber (near) -> Green (perfect zero)."
+    },
+    "AR_Distance": {
+      "layout": "Camera layer with edge-detection overlay, floating tooltips."
+    },
+    "GPS_Speedometer": {
+      "layout": "Large 64pt speed + Trip distance/time + Topo background or Map snapshot fallback."
+    },
+    "Sound_Meter": {
+      "layout": "Live dB readout + noise classification label + scrolling waveform chart."
+    },
+    "Vibration_Seismometer": {
+      "layout": "3-axis real-time line chart, peak g-force capture."
+    },
+    "Unit_Converter": {
+      "layout": "Split screen. Top half: source unit/amount. Bottom half: target unit/amount. Real-time bi-directional."
+    },
+    "History": {
+      "layout": "Unified list grouping all tool captures. Filter segmented control. Swipe to delete. Export FAB."
+    },
+    "Calibrate": {
+      "layout": "List of sensors (Gyro, Mag, Accel) with status pills. Tapping opens animated calibration guide."
+    },
+    "Settings": {
+      "layout": "Grouped list (iOS native style). Theme override, units (Metric/Imperial), Haptics, Donate row."
+    },
+    "Donation": {
+      "layout": "Premium modal. Gold-tinted tier cards ($3 / $5 / $10 / Custom). 'Coming Soon' overlay.",
+      "background": "Use `gold_premium_bg` overlay."
+    }
+  },
+  "media": {
+    "backgrounds": {
+      "topo_map": {
+        "url": "https://static.prod-images.emergentagent.com/jobs/5df51528-97ac-4a1d-8e19-2663f468b289/images/f8524c964b343087190f26fc14004b5dbea188a44e49483fb744368db09ca92a.png",
+        "description": "Abstract monochrome topography lines. Used as a placeholder/fallback background for the GPS Speedometer when offline.",
+        "usage": "ImageBackground with 0.1 opacity in dark mode."
+      },
+      "donation_premium": {
+        "url": "https://static.prod-images.emergentagent.com/jobs/5df51528-97ac-4a1d-8e19-2663f468b289/images/ad4e9a87ead7f211530c6843f55f62c14a0d9b57aca445168c4934ea14bf8b2d.png",
+        "description": "Graphite glass texture with subtle gold rim lighting. Used in the Donation screen to give a premium, luxury feel.",
+        "usage": "Background for the $10/Custom premium tier cards."
+      }
+    }
+  }
+}
