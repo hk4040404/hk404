@@ -20,9 +20,20 @@ export default function MetalDetectorScreen() {
   const lastTick = useRef<number>(0);
 
   useEffect(() => {
-    Magnetometer.setUpdateInterval(80);
-    const sub = Magnetometer.addListener(setXYZ);
-    return () => sub.remove();
+    let sub: ReturnType<typeof Magnetometer.addListener> | null = null;
+    (async () => {
+      try {
+        const ok = await Magnetometer.isAvailableAsync();
+        if (!ok) return;
+        Magnetometer.setUpdateInterval(80);
+        sub = Magnetometer.addListener(setXYZ);
+      } catch {}
+    })();
+    return () => {
+      try {
+        sub?.remove();
+      } catch {}
+    };
   }, []);
 
   const total = Math.sqrt(x * x + y * y + z * z);

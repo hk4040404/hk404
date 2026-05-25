@@ -20,9 +20,22 @@ export default function LevelScreen() {
   const lastInLevel = useRef<boolean>(false);
 
   useEffect(() => {
-    Accelerometer.setUpdateInterval(60);
-    const sub = Accelerometer.addListener((data) => setXYZ(data));
-    return () => sub.remove();
+    let sub: ReturnType<typeof Accelerometer.addListener> | null = null;
+    (async () => {
+      try {
+        const ok = await Accelerometer.isAvailableAsync();
+        if (!ok) return;
+        Accelerometer.setUpdateInterval(60);
+        sub = Accelerometer.addListener((data) => setXYZ(data));
+      } catch {
+        // sensor unavailable (e.g. web preview) — UI still renders with default values
+      }
+    })();
+    return () => {
+      try {
+        sub?.remove();
+      } catch {}
+    };
   }, []);
 
   const ax = x - offset.x;

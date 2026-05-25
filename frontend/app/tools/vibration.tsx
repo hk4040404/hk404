@@ -25,17 +25,28 @@ export default function VibrationScreen() {
   const zRef = useRef<number[]>([]);
 
   useEffect(() => {
-    Accelerometer.setUpdateInterval(50);
-    const sub = Accelerometer.addListener(({ x, y, z }) => {
-      const mag = Math.sqrt(x * x + y * y + z * z) - 1;
-      setMagnitude(Math.abs(mag));
-      setPeak((p) => Math.max(p, Math.abs(mag)));
-      xRef.current = [...xRef.current.slice(-SAMPLES + 1), x];
-      yRef.current = [...yRef.current.slice(-SAMPLES + 1), y];
-      zRef.current = [...zRef.current.slice(-SAMPLES + 1), z - 1];
-      setHistory({ x: [...xRef.current], y: [...yRef.current], z: [...zRef.current] });
-    });
-    return () => sub.remove();
+    let sub: ReturnType<typeof Accelerometer.addListener> | null = null;
+    (async () => {
+      try {
+        const ok = await Accelerometer.isAvailableAsync();
+        if (!ok) return;
+        Accelerometer.setUpdateInterval(50);
+        sub = Accelerometer.addListener(({ x, y, z }) => {
+          const mag = Math.sqrt(x * x + y * y + z * z) - 1;
+          setMagnitude(Math.abs(mag));
+          setPeak((p) => Math.max(p, Math.abs(mag)));
+          xRef.current = [...xRef.current.slice(-SAMPLES + 1), x];
+          yRef.current = [...yRef.current.slice(-SAMPLES + 1), y];
+          zRef.current = [...zRef.current.slice(-SAMPLES + 1), z - 1];
+          setHistory({ x: [...xRef.current], y: [...yRef.current], z: [...zRef.current] });
+        });
+      } catch {}
+    })();
+    return () => {
+      try {
+        sub?.remove();
+      } catch {}
+    };
   }, []);
 
   const handleReset = () => {

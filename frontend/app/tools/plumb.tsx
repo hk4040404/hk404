@@ -19,9 +19,20 @@ export default function PlumbScreen() {
   const [{ x, y, z }, setXYZ] = useState({ x: 0, y: 0, z: 1 });
 
   useEffect(() => {
-    Accelerometer.setUpdateInterval(50);
-    const sub = Accelerometer.addListener(setXYZ);
-    return () => sub.remove();
+    let sub: ReturnType<typeof Accelerometer.addListener> | null = null;
+    (async () => {
+      try {
+        const ok = await Accelerometer.isAvailableAsync();
+        if (!ok) return;
+        Accelerometer.setUpdateInterval(50);
+        sub = Accelerometer.addListener(setXYZ);
+      } catch {}
+    })();
+    return () => {
+      try {
+        sub?.remove();
+      } catch {}
+    };
   }, []);
 
   const pitch = Math.atan2(y, Math.sqrt(x * x + z * z)) * (180 / Math.PI);
