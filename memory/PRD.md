@@ -1,357 +1,304 @@
 # ToolKit Pro — iOS-Style Mobile Tools Collection
-### Product Requirements Document (Planning Phase)
+### Final Product Requirements Document (Planning Locked ✅)
 
-> Status: **Planning only — no implementation yet.**
+> Status: **Plan locked — awaiting user "go" to start design + build.**
 > Platform: iOS-first (Expo SDK 54, React Native), Android-compatible.
-> Theme target: Apple's native *Measure*, *Compass*, and *Level* apps — clean, monochrome, sensor-driven UI with crisp typography and tactile feedback.
+> Theme: **Graphite Glass** (adaptive light/dark).
 
 ---
 
 ## 1. Vision
 
-A single, beautifully-crafted utility app that replaces 15+ single-purpose tool apps. Every tool feels like a first-party Apple utility — no clutter, no ads, no upsells. Sensor-accurate, offline-first, with optional donation support.
+A single, beautifully-crafted utility app that replaces 20+ single-purpose tool apps. Every tool feels like a first-party Apple utility — no clutter, no ads, no forced upsells. Sensor-accurate, offline-first, with optional donation support.
 
 **Tagline:** *"Every tool, one tap away."*
 
 ---
 
-## 2. Tool Catalogue & Feature Spec
+## 2. Tool Catalogue — Expanded MVP (20 tools)
 
-Each tool is a standalone screen with its own iconography, calibration flow, history, and share/export hooks.
+Organized into 4 home-screen categories.
 
-### 2.1 Compass
-- True North + Magnetic North toggle (uses `expo-location` heading + declination)
-- Live bearing readout in degrees + cardinal (N, NE, NNE...)
-- Coordinates (lat/lng), altitude, accuracy radius
-- **Calibration screen**: figure-8 motion prompt animation
-- Tap-to-lock bearing → shows deviation arc
-- Background image: full-screen radial dial, monochrome, subtle bevel
-- Haptic tick every 15° rotation
-- History: save bearing snapshots with timestamp + location label
+### 🧭 MEASURE
+| Tool | Key features |
+|---|---|
+| **Compass** | True + magnetic north, declination, lat/lng/altitude, figure-8 calibration, tap-to-lock bearing, haptic tick every 15°, history |
+| **Level (Spirit)** | 1D bubble + 2D crosshair, ±degree readout, "Zero" calibration, haptic + tone at perfect level, color states (red/amber/green) |
+| **AR Distance / Ruler** | Camera-based AR measure, two-point + multi-point polyline, area, units toggle (cm/m/in/ft), snapshot annotations *(full ARKit = dev build)* |
+| **Protractor** | Camera overlay + touch mode, 0–360° dial, reference angles overlay, save with photo |
+| **Plumb Bob** | Vertical alignment with swinging weight animation, pitch/roll |
+| **On-screen Ruler** | Calibrated against credit card / known reference |
+| **Tape Measure (Pedometer)** | Distance walked, step count, calorie estimate |
 
-### 2.2 Level (Spirit Level)
-- **1D mode**: long bubble for surfaces, ±degree readout
-- **2D mode**: floating bubble for tabletops with crosshair
-- Auto-rotate based on device orientation
-- "Zero" button to calibrate against current surface
-- Haptic pop when within ±0.2° of level
-- Soft tone (optional) at perfect level
-- Color states: red (>3°), amber (1–3°), green (<1°)
+### 📡 SENSE
+| Tool | Key features |
+|---|---|
+| **GPS Speedometer** | Live speed (km/h, mph, knots), heading, altitude, accuracy, trip recorder with **map snapshot** |
+| **Altimeter + Barometer** | Pressure (hPa), calibrated altitude, weather trend (rising/falling), 1h/6h/24h rolling chart |
+| **Metal Detector** | Magnetometer μT readout, live needle + audio beep proportional to field, baseline zero |
+| **Sound Meter (dB SPL)** | Live decibels, min/max/avg, waveform + 30s chart, noise classification labels, calibration offset |
+| **Vibration / Seismometer** | 3-axis accelerometer plot, peak g-force, basic FFT frequency, threshold alert |
+| **Heart-rate (Camera PPG)** | Index-finger-on-camera with torch, BPM + waveform, 30s reading |
 
-### 2.3 AR Distance / Ruler
-- **Camera-based AR measure** using `expo-camera` + manual point placement (full ARKit requires dev build — noted)
-- Two-point line measure with anchor pins
-- Multi-point polyline + total perimeter
-- Rectangle auto-detect for area
-- Unit toggle: cm / m / inch / ft
-- Save snapshot with overlay annotations to history
-- ⚠️ *Requires dev build for ARKit — Expo Go shows fallback "manual mode"*
+### ⏱ TIME & COUNT
+| Tool | Key features |
+|---|---|
+| **Stopwatch + Multi-Timer** | Lap times, up to 5 named parallel timers, Tabata/interval mode, fullscreen big-readout |
+| **Counter / Tally** | Multi-counter, haptic on tap, +/- buttons, name labels |
+| **Unit Converter** | 13 categories: Length, Area, Volume, Weight, Temperature, Speed, Time, Data, Pressure, Energy, Angle, Power, **Currency** (cached + online refresh) |
 
-### 2.4 Protractor
-- Two modes: **Camera overlay** (measure real-world angles) and **Touch mode** (place 3 fingers)
-- 0–360° dial with degree + radian
-- Lock angle → save to history with optional photo
-- Reference angles overlay (30°, 45°, 60°, 90°)
+### 🔦 UTILITY
+| Tool | Key features |
+|---|---|
+| **Flashlight** | Torch, brightness slider, SOS, strobe BPM, white-screen fallback |
+| **Magnifier** | Camera zoom 1×–10×, freeze frame, brightness/contrast/invert, torch toggle |
+| **Mirror** | Front camera, ring-light halo, pinch zoom, flip |
+| **QR / Barcode Scanner** | Multi-format, history, "open URL / save / share" actions |
 
-### 2.5 Plumb Bob
-- Vertical alignment tool using accelerometer
-- Hanging weight animation, swings physically based on tilt
-- Pitch/roll readout
-- Auto-pair with Level for full surface diagnosis
+> **Total MVP: 20 tools.** Designed to fill the home grid beautifully (10 rows × 2 columns).
 
-### 2.6 Flashlight
-- Torch toggle (`expo-camera` torch API)
-- Brightness slider (where supported)
-- SOS mode (Morse pattern)
-- Strobe with BPM slider (1–20 Hz)
-- Screen-light fallback (white screen, full brightness)
-
-### 2.7 Decibel / Sound Meter
-- Live dB SPL via `expo-audio` recorder input
-- Min / max / average over session
-- Calibration offset (slider ±10 dB vs. reference device)
-- Waveform + 30s rolling chart
-- Noise classification labels (Quiet office, Conversation, Traffic, etc.)
-- ⚠️ *Requires microphone permission — contextual pre-prompt*
-
-### 2.8 Stopwatch & Timer
-- Stopwatch with lap times (CSV export)
-- Multi-timer (run up to 5 named timers in parallel)
-- Interval / Tabata mode (work/rest cycles)
-- Big-readout fullscreen mode
-- Background audio cue + haptic on completion (dev build only for true background)
-
-### 2.9 Unit Converter
-- Categories: Length, Area, Volume, Weight, Temperature, Speed, Time, Data, Pressure, Energy, Angle, Currency*
-- Bi-directional live input
-- Recents + pinned favorites
-- *Currency uses cached rates; refresh requires online* — see §5
-
-### 2.10 Magnifier
-- Live camera zoom 1x–10x via `expo-camera`
-- Tap-to-freeze frame
-- Brightness / contrast / invert filters
-- Built-in torch toggle
-- Save zoomed snapshot to history
-
-### 2.11 Mirror
-- Front camera full-screen
-- Soft ring-light overlay (adjustable white screen halo)
-- Pinch zoom, flip horizontal
-
-### 2.12 GPS / Speedometer
-- Live speed (km/h, mph, knots)
-- Compass-linked heading
-- Altitude, accuracy, satellite count*
-- Trip recorder: distance, max speed, avg speed, duration
-- Tracks saved to local history with map snapshot (static OSM tile cache)
-
-### 2.13 Altimeter & Barometer
-- Pressure via `expo-sensors` Barometer
-- Calibrated altitude (set sea-level pressure manually or auto from last GPS fix)
-- Weather trend: rising/falling pressure indicator
-- 1h / 6h / 24h rolling chart
-
-### 2.14 Metal Detector
-- Magnetometer-based μT readout
-- Live needle + audio beep frequency proportional to field strength
-- Baseline calibration ("zero" to ambient)
-- Visual heatmap circle pulsing on spikes
-
-### 2.15 Vibration / Seismometer
-- 3-axis accelerometer plot
-- Peak g-force, frequency analysis (basic FFT)
-- Earthquake-style waveform chart
-- Threshold alert with haptic
-
-### 2.16 Recommended Additions (beyond your asks)
-| Tool | Why it fits |
-|------|-------------|
-| **Bubble + Slope Calculator** | Pairs with Level for construction use |
-| **Counter / Tally** | Universal utility, haptic on tap |
-| **QR / Barcode Scanner** | Expected in any "tools" app |
-| **Ruler (on-screen)** | Calibrated to known object size |
-| **Heart-rate (camera PPG)** | Uses torch + camera, "wow" demo |
-| **Tape Measure** | Distance walked via pedometer |
-| **Spirit Bubble for Bikes** | Tilt analyser for cyclists |
-
-> **Recommendation**: ship MVP with 12 core tools (Compass, Level, AR Distance, Protractor, Flashlight, Sound Meter, Stopwatch, Unit Converter, Magnifier, GPS, Altimeter, Metal Detector) + Counter + QR. Defer Vibration, Mirror, Plumb Bob, Heart-rate to v1.1.
+### Future additions (v1.1+)
+Bike-tilt analyser • Slope calculator • Color picker (camera) • Bubble inclinometer • Wind speed (mic-based) • Light meter (lux estimate)
 
 ---
 
-## 3. Visual Theme — Proposed (please confirm)
+## 3. Visual Theme — **"Graphite Glass"** ✅ Locked
 
-### Concept: **"Graphite Glass"**
-A blend of iOS 17 Compass (dark, mechanical) and iOS Measure (minimal, instrument-grade).
+Hybrid of iOS 17 Compass (dark, mechanical) and Measure (minimal, instrument-grade).
 
-- **Mode**: Adaptive — auto switches with system light/dark
-- **Dark (primary)**:
-  - Background: pure `#000000` with subtle radial `#0A0A0C` vignette
-  - Cards: `#15151A` with 1px `#2A2A30` hairline
-  - Accents: SF-style **system yellow `#FFCC00`** for active state, **system green `#30D158`** for "locked / level", **system red `#FF453A`** for warnings
-  - Text: `#FFFFFF` primary, `#8E8E93` secondary
-- **Light**:
-  - Background: `#F2F2F7` (iOS systemGroupedBackground)
-  - Cards: pure white with shadow `0 1px 2px rgba(0,0,0,0.06)`
-  - Accents: system blue `#007AFF`
-- **Typography**: SF Pro Display (Expo's `SpaceMono` fallback) — instrument-readouts use **monospaced tabular figures** (large 64pt for live values)
-- **Iconography**: `@expo/vector-icons` SF Symbols set + custom dial SVGs
-- **Motion**: 60fps `react-native-reanimated` everywhere — needle spring physics, bubble float, haptic-synced bounces
-- **Home screen layout**: vertical scroll, large category headers ("Measure", "Sense", "Time", "Utility"), 2-column tool cards with live mini-preview where possible (e.g. compass card shows current bearing)
+### Color tokens
+| Token | Dark | Light |
+|---|---|---|
+| `bg.base` | `#000000` w/ subtle `#0A0A0C` radial vignette | `#F2F2F7` |
+| `bg.card` | `#15151A` | `#FFFFFF` |
+| `border.hairline` | `#2A2A30` (1px) | `rgba(0,0,0,0.08)` |
+| `text.primary` | `#FFFFFF` | `#000000` |
+| `text.secondary` | `#8E8E93` | `#6C6C70` |
+| `accent.primary` | `#FFCC00` (sys yellow) | `#007AFF` (sys blue) |
+| `accent.success` | `#30D158` | `#34C759` |
+| `accent.warning` | `#FF9F0A` | `#FF9500` |
+| `accent.danger` | `#FF453A` | `#FF3B30` |
 
-> If you'd like a different feel (e.g., neumorphic / brushed metal / strict Measure-app monochrome only), say the word and I'll pivot before we lock the design agent brief.
+### Typography
+- SF Pro Display family (system fallback: `SpaceMono` for monospace numerics)
+- Instrument readouts: **monospaced tabular**, 64pt, kerning-tight
+- Section headers: 28pt semibold, `-0.4` letter-spacing
+- Body: 16pt regular
+
+### Motion
+- All transitions via `react-native-reanimated` worklets
+- Needles use spring physics (`damping: 14, stiffness: 120`)
+- Haptic-synced micro-bounces on lock/zero events
+- Page transitions: shared-element where possible (tool icon → screen header)
+
+### Home screen
+- Vertical scroll with **4 category sections** (Measure, Sense, Time, Utility)
+- 2-column grid of tool cards (120×120pt)
+- Each card: large SF icon, label, **live mini-preview** where cheap (compass bearing, current dB, temperature)
+- Top bar: search input + theme toggle
+- Bottom tab bar: 4 tabs
 
 ---
 
 ## 4. Advanced Features (Cross-Cutting)
 
 ### 4.1 Calibration Center
-- Dedicated screen accessible from Settings + inline in each tool
-- Per-sensor flows:
-  - Compass → figure-8 animation
-  - Level → "place on known flat surface → tap Zero"
-  - Sound meter → reference-device offset
-  - Barometer → enter local sea-level pressure or sync GPS altitude
+- Settings → Calibrate, plus inline shortcuts in each tool
+- Per-sensor flows with animated guides:
+  - Compass → figure-8 motion prompt
+  - Level → "place on flat surface → tap Zero"
+  - Sound meter → reference-device offset slider
+  - Barometer → enter local sea-level pressure OR auto-sync from GPS
   - Metal detector → ambient zero
-- Calibration values persisted locally (per tool)
+  - Heart-rate → "place finger firmly over rear lens"
+- Calibration values persisted locally per tool
 
 ### 4.2 Measurements History (offline-first)
-- Every tool can save a measurement with:
-  - Local UUID (uuid v4, generated on-device)
-  - Tool type, value, unit, timestamp
-  - Optional: GPS coords, photo thumbnail (base64), note
-- Storage: **`@/src/utils/storage`** (already shipped) — namespaced keys like `history:compass`, `history:level`
-- Unified History tab: filter by tool, search by note, sort by date
-- Bulk actions: delete, star, export
+- Every tool saves measurement with local UUID v4
+- Fields: tool type, value, unit, ISO timestamp, optional GPS coords, photo (base64), note
+- Storage: `@/src/utils/storage` (already shipped)
+  - Keys: `history:compass`, `history:level`, `history:gps`, etc.
+- Unified **History tab**: filter by tool, search note, sort, star
+- Bulk actions: delete, star, export selected
 
 ### 4.3 Export
-- Single measurement → iOS Share Sheet (`expo-sharing`) as text or PNG snapshot
-- Bulk → CSV file via `expo-file-system` + `expo-sharing`
-- Photo annotations → PNG with overlay rendered through `react-native-view-shot`
+- Single → iOS Share Sheet via `expo-sharing` (text + PNG)
+- Bulk → CSV via `expo-file-system` + share
+- Photo annotations → PNG via `react-native-view-shot`
 
-### 4.4 Haptics & Sound
-- `expo-haptics` everywhere: light tap on UI, medium on lock, success notification on calibration done
-- Optional UI sounds via `expo-audio` (toggle in settings)
+### 4.4 GPS Map Snapshots ✅
+- Each completed trip auto-renders a route polyline on a **static map snapshot**
+- Implementation: `react-native-maps` snapshot API (`takeSnapshot`) when online
+- Cached as base64 PNG in trip history record
+- Offline fallback: vector polyline drawn over a graphite-tinted plain canvas with coordinate grid
+- Snapshot stored locally; never uploaded
+
+### 4.5 Haptics & Sound
+- `expo-haptics` everywhere — light on UI, medium on lock, success on calibration done
+- Optional UI sounds via `expo-audio` (toggle in Settings)
 - Level "ding" at perfect zero, compass "tick" at cardinal crossings
+- Metal detector audio beep frequency proportional to field strength
 
-### 4.5 Widgets
-- iOS Home & Lock Screen widgets via Expo's `react-native-widgetkit` workflow (requires dev build + native code)
-- Planned widgets:
-  - Compass mini (live heading)
-  - Quick-launch grid (4 favorite tools)
-  - Last measurement
-- ⚠️ *Widgets need a dev build — Expo Go cannot preview them. Will plan structure now, build after MVP.*
+### 4.6 Widgets (deferred to dev build)
+- iOS Home & Lock Screen via Expo's WidgetKit workflow
+- Planned: Compass mini, Quick-launch favorites grid, Last measurement
+- Code structure planned now; widget extension built post-MVP
 
-### 4.6 Donation Page
-- Settings → "Support development"
-- Multiple tiers shown as cards: ☕ $3 / 🍕 $5 / ❤️ $10 / 🎁 Custom
-- **Integration**: Stripe Checkout (one-time payment links) — uses the pre-shipped test Stripe key in pod env
-- Post-donation: thank-you screen, optional "Donor" badge stored locally
-- No backend account required — donation receipt emailed by Stripe directly
+### 4.7 Donation Page — **Plan Now, Wire Later** 🟡
+- Full UI built: Settings → "Support development"
+- Tier cards: ☕ $3 · 🍕 $5 · ❤️ $10 · 🎁 Custom
+- **Status in MVP**: button shows graceful "Donations coming soon — thank you for your support!" toast
+- When user provides Stripe (or PayPal/Razorpay) keys later, we call `integration_playbook_expert_v2` and wire Checkout in a small follow-up
+- Post-donation: thank-you screen + local "Donor" badge — also stubbed for now
 
-### 4.7 Settings
+### 4.8 Settings
 - Theme override (Auto / Light / Dark)
-- Units default (Metric / Imperial)
+- Default units (Metric / Imperial)
 - Haptics on/off, Sound on/off
-- Reset calibration
-- Export all data
-- About / Donate / Privacy
+- Reset calibration (per tool or all)
+- Export all data (single ZIP via share sheet)
+- About · Donate · Privacy · Open-source licenses
 
 ---
 
-## 5. Online Connectivity — Is it required?
+## 5. Online Connectivity
 
-Short answer: **No — the app is fully offline-first.** But two optional features benefit from connectivity:
+App is **100% offline-first**. Online used only for:
 
-| Feature | Online needed? | Fallback |
+| Feature | Online behavior | Offline fallback |
 |---|---|---|
-| All sensor tools | ❌ No | — |
-| Local history + export | ❌ No | — |
-| **Currency converter rates** | ✅ Refresh only | Cached last-known rates |
-| **Donations (Stripe)** | ✅ Required | Hidden if offline |
-| **Map snapshot for GPS trip** | ✅ For tile download | Coords + line drawing offline |
-| **Reverse-geocode location labels** | ✅ Optional | Show raw lat/lng |
-
-**Recommendation**: Keep MVP **100% offline-capable**. Connectivity is opportunistic — currency rates auto-refresh when online and cache; donations are the only hard-online feature, gated behind the donation screen itself.
-
-> Decision needed: should I include the **currency converter** (needs occasional online refresh) or strip it from MVP? Default: include it with offline cache.
+| Currency rates | Auto-refresh on app open if online; cache 24h | Cached last-known rates with "updated X ago" |
+| GPS map snapshot | Fetch map tile snapshot | Vector route on plain graphite canvas |
+| Reverse-geocode trip start/end | Show city name | Show raw lat/lng |
+| Donations (later) | Required when wired | Hidden button |
 
 ---
 
 ## 6. Tech Stack
 
-| Layer | Choice | Why |
-|---|---|---|
-| Framework | Expo SDK 54 + Expo Router (file-based) | Already provisioned |
-| State | React Context + hooks (no Redux) | Lean, per-tool isolation |
-| Storage | `@/src/utils/storage` (shipped) | Namespaced KV for history & calibration |
-| Sensors | `expo-sensors` (accel, gyro, magnetometer, barometer, pedometer) | First-party |
-| Location | `expo-location` | Compass heading, GPS |
-| Camera | `expo-camera` | Magnifier, AR Distance, Mirror, Protractor |
-| Audio | `expo-audio` | Sound meter, alerts |
-| Haptics | `expo-haptics` | Universal feedback |
-| Sharing | `expo-sharing`, `expo-file-system` | Export CSV/PNG |
-| View capture | `react-native-view-shot` | Snapshot tool screens |
-| Charts | `react-native-svg` + custom | Lean, no chart-lib bloat |
-| Animation | `react-native-reanimated` (preinstalled) | Needles, bubbles, transitions |
-| Donations | **Stripe Checkout** (via `integration_playbook_expert_v2`) | One-time payments |
-| Backend | FastAPI (minimal) | Only for: optional donation logging, future cloud sync |
-| DB | MongoDB | Only for donation receipts (optional) |
-
-> Note: For MVP, backend can stay **dormant** — only health endpoint. We light it up when donations go live.
+| Layer | Choice |
+|---|---|
+| Framework | Expo SDK 54 + Expo Router |
+| State | React Context + hooks (no Redux) |
+| Storage | `@/src/utils/storage` |
+| Sensors | `expo-sensors` (accel, gyro, magnetometer, barometer, pedometer) |
+| Location | `expo-location` |
+| Camera | `expo-camera` |
+| Audio | `expo-audio` |
+| Haptics | `expo-haptics` |
+| Sharing | `expo-sharing`, `expo-file-system` |
+| Maps | `react-native-maps` (snapshot API) |
+| QR | `expo-camera` BarCodeScanner |
+| View capture | `react-native-view-shot` |
+| Animation | `react-native-reanimated` |
+| Charts | `react-native-svg` (custom, lean) |
+| Currency rates | `exchangerate.host` free API (cached) |
+| Backend | FastAPI (minimal — health + future sync) |
+| DB | MongoDB (dormant until donations / sync) |
 
 ---
 
 ## 7. Information Architecture
 
 ```
-Root Tab Bar (4 tabs):
-├── 🏠 Tools          → home grid, categories, search
-├── 📊 History        → unified measurements list, filters, export
-├── 🎯 Calibrate      → per-sensor calibration flows
+Root Tab Bar:
+├── 🏠 Tools          → categorized grid, search
+├── 📊 History        → unified measurements, filters, export
+├── 🎯 Calibrate      → per-sensor flows
 └── ⚙️ Settings       → theme, units, haptics, donate, about
 
-Stack screens (modal/push from Tools):
-  /tools/compass
-  /tools/level
-  /tools/distance
-  /tools/protractor
-  /tools/flashlight
-  /tools/sound-meter
-  /tools/stopwatch
-  /tools/converter
-  /tools/magnifier
-  /tools/gps
-  /tools/altimeter
-  /tools/metal-detector
-  /tools/counter
-  /tools/qr
+Stack routes (push from Tools tab):
+  /tools/compass         /tools/level             /tools/distance
+  /tools/protractor      /tools/plumb             /tools/screen-ruler
+  /tools/pedometer       /tools/gps               /tools/altimeter
+  /tools/metal-detector  /tools/sound-meter       /tools/vibration
+  /tools/heart-rate      /tools/stopwatch         /tools/counter
+  /tools/converter       /tools/flashlight        /tools/magnifier
+  /tools/mirror          /tools/qr
+
   /history/[id]
-  /donate
-  /donate/success
+  /donate                /donate/success
   /calibrate/[sensor]
 ```
 
 ---
 
-## 8. Performance & Optimization Plan
+## 8. Performance & Optimization
 
-- **Lazy-load tool screens** via Expo Router file-based code-splitting
-- **Throttle sensor subscriptions** to 60 Hz max; 30 Hz for charts
-- **Memoize** every needle/bubble component (`React.memo` + `useDerivedValue` from Reanimated)
-- **Worklets** for sensor-to-UI transforms — keep JS thread idle
-- **Image-free home screen** — use SVG icons only (reduces bundle)
-- **AsyncStorage batched writes** for history (debounced 500ms)
-- Background sensor cleanup on screen blur (`useFocusEffect`)
-- Target: cold start < 1.2s, tool screen transition < 150ms
+- Lazy-load tool screens (Expo Router code-splitting)
+- Throttle sensor subscriptions: 60 Hz UI, 30 Hz charts, 10 Hz logs
+- Memoize all needle/bubble components (`React.memo` + `useDerivedValue`)
+- Reanimated **worklets** for all sensor→UI transforms (zero JS-thread blocking)
+- SVG icons only on home screen (no raster images → smaller bundle)
+- AsyncStorage writes debounced 500ms
+- Sensor cleanup on `useFocusEffect` blur
+- **Targets**: cold start < 1.2s · tool screen transition < 150ms · 60fps sustained on all sensor screens
 
 ---
 
-## 9. Roadmap & Milestones
+## 9. Roadmap
 
-### MVP (v1.0) — proposed scope
-- 12 core tools (see §2.16)
-- Adaptive Graphite Glass theme
-- Calibration center for Compass, Level, Sound, Barometer
+### MVP (v1.0) — what we build first
+- All 20 tools above
+- Graphite Glass adaptive theme
+- Calibration center
 - Offline history + CSV/PNG export
-- Haptics + optional sound
-- Donation page (Stripe Checkout)
+- GPS map snapshots
+- Haptics + sound
+- Donation page UI (button stubbed)
 - Settings
 
 ### v1.1
-- AR Distance with full ARKit (dev build)
+- Wire donations (after user provides payment keys)
+- Real ARKit (dev build)
 - iOS Widgets (dev build)
-- Vibration, Mirror, Plumb Bob, Heart-rate
-- Trip recorder map snapshot
+- Background audio for timers
+- Trip recorder export to GPX
 
 ### v1.2
-- iCloud-style optional sync (Emergent Google Auth)
+- Optional cloud sync (Emergent Google Auth)
 - Apple Watch companion
 - Localization (ES, FR, DE, JA)
 
 ---
 
-## 10. Risks & Notes for the User
+## 10. Permissions (declared in `app.json`)
 
-1. **AR Distance & Widgets** truly need a **development build** (not Expo Go). I'll plan the code structure now and mark these features as "dev-build-only" — fully testable after you trigger an Emergent build.
-2. **iOS sensor permissions** must be declared in `app.json` with friendly descriptions — already in the plan.
-3. **Background audio for timers/sound-meter on lock screen** also needs dev build.
-4. **Donations** require pulling Stripe playbook via `integration_playbook_expert_v2` before code is written.
-5. **No login/account** in MVP — every measurement uses a local UUID stored on-device only.
+| Permission | Used by | iOS usage string |
+|---|---|---|
+| Camera | AR Distance, Magnifier, Mirror, QR, Heart-rate, Protractor | "Measure distances and scan codes with your camera" |
+| Microphone | Sound Meter | "Measure ambient noise levels" |
+| Location (when in use) | Compass, GPS, Altimeter | "Show direction, speed, and altitude" |
+| Motion & Fitness | Pedometer | "Count your steps and walked distance" |
+
+All permissions requested **contextually** with pre-prompt explanation, per `<handle_permissions_contract>`.
 
 ---
 
-## 11. Open Questions for You
+## 11. Risks / Notes
 
-Before I move from plan → design agent → implementation, please confirm:
+1. **AR Distance + Widgets + background audio** need a dev build (not Expo Go). Plan now, build later via Emergent publish.
+2. **react-native-maps** in Expo Go shows a placeholder on iOS — works fully in dev build. Offline fallback canvas covers this gap during preview.
+3. **Donations**: UI built, payment wiring deferred until user provides Stripe/PayPal/Razorpay keys.
+4. **Currency converter** uses free public API; cached for 24h offline.
 
-1. ✅ **Theme**: lock in **"Graphite Glass" adaptive** (light + dark)? Or push fully dark/monochrome like the Compass app only?
-2. ✅ **MVP tool set**: 12 tools as listed, or add/remove any?
-3. ✅ **Currency converter**: include with offline cache + occasional online refresh? Or drop?
-4. ✅ **Donations**: confirm **Stripe Checkout** (uses pre-shipped test key) — or prefer a different processor (PayPal, Razorpay)?
-5. ✅ **Map snapshot for GPS trips**: include (needs occasional online) or skip for MVP?
+---
 
-Once you confirm, I'll:
-1. Call `design_agent_full_stack` to lock visual guidelines
-2. Call `integration_playbook_expert_v2` for Stripe Checkout
-3. Build the MVP end-to-end, then run `testing_agent_v3_expo`
+## 12. Locked Decisions ✅
+
+- ✅ Theme: **Graphite Glass** adaptive
+- ✅ Tool count: **20 tools** in MVP
+- ✅ Currency converter: **included** with offline cache
+- ✅ GPS map snapshots: **included** (with offline fallback)
+- 🟡 Donations: **UI only** for now (wire later when keys provided)
+- ✅ No login / no account required in MVP — all data local
+
+---
+
+## 13. Next Steps (when user says "build")
+
+1. `design_agent_full_stack` → lock visual guidelines for Graphite Glass + 20 tool screens
+2. Implement frontend (Expo Router routes + tool screens + storage)
+3. Implement backend (minimal — health check + structure for future)
+4. `testing_agent_v3_expo` → end-to-end validation
+5. `finish` with summary + next-action items
