@@ -22,7 +22,11 @@ export type ToolId =
   | "flashlight"
   | "magnifier"
   | "mirror"
-  | "qr";
+  | "qr"
+  | "bike-tilt"
+  | "color-picker"
+  | "lux-meter"
+  | "slope";
 
 export interface HistoryEntry {
   id: string;

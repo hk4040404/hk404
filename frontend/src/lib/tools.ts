@@ -48,6 +48,15 @@ export const TOOL_CATEGORIES: { title: string; tools: ToolMeta[] }[] = [
       { id: "magnifier", title: "Magnifier", subtitle: "10× zoom", icon: "search-outline", color: "#64D2FF", route: "/tools/magnifier" },
       { id: "mirror", title: "Mirror", subtitle: "Front camera", icon: "image-outline", color: "#FF9F0A", route: "/tools/mirror" },
       { id: "qr", title: "QR Scanner", subtitle: "Codes & barcodes", icon: "qr-code-outline", color: "#30D158", route: "/tools/qr" },
+      { id: "color-picker", title: "Color Picker", subtitle: "Camera + wheel", icon: "color-palette-outline", color: "#BF5AF2", route: "/tools/color-picker" },
+      { id: "lux-meter", title: "Lux Meter", subtitle: "Light intensity", icon: "sunny-outline", color: "#FFCC00", route: "/tools/lux-meter" },
+    ],
+  },
+  {
+    title: "Pro",
+    tools: [
+      { id: "bike-tilt", title: "Bike Tilt", subtitle: "Lean analyser", icon: "bicycle-outline", color: "#30D158", route: "/tools/bike-tilt" },
+      { id: "slope", title: "Slope", subtitle: "Gradient %", icon: "trending-up-outline", color: "#FF9F0A", route: "/tools/slope" },
     ],
   },
 ];
